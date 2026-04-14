@@ -16,6 +16,7 @@ from prisma_cloud_mcp.domain import (
     PolicyService,
     VulnerabilityService,
 )
+from prisma_cloud_mcp.endpoints import get_endpoint_mapping_help
 from prisma_cloud_mcp.errors import map_exception
 from prisma_cloud_mcp.models import (
     AlertsListInput,
@@ -93,6 +94,19 @@ class PrismaCloudMCPServer:
 
     async def close(self) -> None:
         await self.client.close()
+
+    def health_snapshot(self) -> dict[str, Any]:
+        profiles = get_endpoint_mapping_help()["profiles"]
+        endpoint_keys = sorted(
+            profiles[self.settings.prisma_endpoint_profile].keys()
+        )
+        return {
+            "ready": self._mcp is not None,
+            "service": "prisma-cloud-mcp",
+            "enabled_tools": sorted(self.settings.enabled_tools),
+            "endpoint_profile": self.settings.prisma_endpoint_profile,
+            "endpoint_keys": endpoint_keys,
+        }
 
     def run(self) -> None:
         if self._mcp is None:

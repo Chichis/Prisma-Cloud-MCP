@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prisma-cloud-mcp
+  labels:
+    app: prisma-cloud-mcp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prisma-cloud-mcp
+  template:
+    metadata:
+      labels:
+        app: prisma-cloud-mcp
+    spec:
+      containers:
+        - name: prisma-cloud-mcp
+          image: ghcr.io/your-org/prisma-cloud-mcp:latest
+          imagePullPolicy: IfNotPresent
+          # Secret source:
+          # - manual Kubernetes Secret named `prisma-cloud-mcp-secrets`
+          # - or managed by External Secrets Operator (see external-secrets-prisma-cloud-mcp.yaml)
+          envFrom:
+            - secretRef:
+                name: prisma-cloud-mcp-secrets
+          env:
+            - name: LOG_LEVEL
+              value: "INFO"
+            - name: HEALTHCHECK_HOST
+              value: "0.0.0.0"
+            - name: HEALTHCHECK_PORT
+              value: "8080"
+          ports:
+            - name: health
+              containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: health
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: health
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi

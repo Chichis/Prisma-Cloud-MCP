@@ -46,6 +46,8 @@ async def test_tools_return_standard_envelope() -> None:
 
     policy = await server.prisma_policy_get({"policy_id": "p-1"})
     assert policy["items"][0]["policyId"] == "p-1"
+    health = server.health_snapshot()
+    assert health["ready"] is True
 
     await server.close()
 

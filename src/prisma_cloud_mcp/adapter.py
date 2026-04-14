@@ -8,16 +8,8 @@ from typing import Any
 import httpx
 
 from prisma_cloud_mcp.config import Settings
+from prisma_cloud_mcp.endpoints import load_endpoints
 from prisma_cloud_mcp.errors import MCPError, map_http_error
-
-ENDPOINTS: dict[str, tuple[str, str]] = {
-    "alerts_list": ("GET", "/v2/alert"),
-    "assets_search": ("GET", "/v2/inventory"),
-    "compliance_summary": ("GET", "/compliance/posture"),
-    "vulnerabilities_list": ("GET", "/vulnerability/list"),
-    "policies_list": ("GET", "/policy"),
-    "policy_get": ("GET", "/policy/{policyId}"),
-}
 
 
 @dataclass(slots=True)
@@ -30,6 +22,10 @@ class PrismaResponse:
 class PrismaCloudClient:
     def __init__(self, settings: Settings):
         self._settings = settings
+        self._endpoints = load_endpoints(
+            profile=settings.prisma_endpoint_profile,
+            endpoint_overrides_json=settings.prisma_endpoint_overrides_json,
+        )
         self._token: str | None = None
         timeout_sec = settings.mcp_timeout_ms / 1000
         self._http = httpx.AsyncClient(base_url=str(settings.prisma_api_url), timeout=timeout_sec)
@@ -62,10 +58,10 @@ class PrismaCloudClient:
         params: dict[str, Any] | None = None,
         path_params: dict[str, str] | None = None,
     ) -> PrismaResponse:
-        if endpoint_key not in ENDPOINTS:
+        if endpoint_key not in self._endpoints:
             raise MCPError("internal_error", f"Unknown endpoint key: {endpoint_key}", False, {})
 
-        method, endpoint_template = ENDPOINTS[endpoint_key]
+        method, endpoint_template = self._endpoints[endpoint_key]
         endpoint = endpoint_template
         if path_params:
             for key, value in path_params.items():

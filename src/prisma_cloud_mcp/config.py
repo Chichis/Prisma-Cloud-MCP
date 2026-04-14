@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     prisma_api_url: HttpUrl = Field(alias="PRISMA_API_URL")
     prisma_access_key: str = Field(alias="PRISMA_ACCESS_KEY")
     prisma_secret_key: str = Field(alias="PRISMA_SECRET_KEY")
+    prisma_endpoint_profile: str = Field(default="default", alias="PRISMA_ENDPOINT_PROFILE")
+    prisma_endpoint_overrides_json: str = Field(default="", alias="PRISMA_ENDPOINT_OVERRIDES_JSON")
 
     mcp_enabled_tools: str = Field(
         default=(
@@ -31,6 +33,8 @@ class Settings(BaseSettings):
 
     prisma_allowed_account_ids: str = Field(default="", alias="PRISMA_ALLOWED_ACCOUNT_IDS")
     log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    healthcheck_host: str = Field(default="0.0.0.0", alias="HEALTHCHECK_HOST")
+    healthcheck_port: int = Field(default=8080, alias="HEALTHCHECK_PORT")
 
     @field_validator("prisma_access_key", "prisma_secret_key")
     @classmethod
@@ -58,6 +62,13 @@ class Settings(BaseSettings):
     def validate_timeout(cls, value: int) -> int:
         if value < 100:
             raise ValueError("MCP_TIMEOUT_MS must be >= 100")
+        return value
+
+    @field_validator("healthcheck_port")
+    @classmethod
+    def validate_health_port(cls, value: int) -> int:
+        if value < 1 or value > 65535:
+            raise ValueError("HEALTHCHECK_PORT must be between 1 and 65535")
         return value
 
     @cached_property

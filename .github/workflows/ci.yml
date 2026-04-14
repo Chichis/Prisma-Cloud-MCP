@@ -32,6 +32,29 @@ jobs:
       - name: Contract tests (opt-in)
         run: pytest tests/contract
 
+  contract-live:
+    runs-on: ubuntu-latest
+    if: ${{ secrets.PRISMA_API_URL != '' && secrets.PRISMA_ACCESS_KEY != '' && secrets.PRISMA_SECRET_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run live contract tests
+        env:
+          PRISMA_CONTRACT_TESTS: "1"
+          PRISMA_API_URL: ${{ secrets.PRISMA_API_URL }}
+          PRISMA_ACCESS_KEY: ${{ secrets.PRISMA_ACCESS_KEY }}
+          PRISMA_SECRET_KEY: ${{ secrets.PRISMA_SECRET_KEY }}
+        run: pytest tests/contract -q
+
       - name: Dependency security audit
         run: pip install pip-audit && pip-audit
-
