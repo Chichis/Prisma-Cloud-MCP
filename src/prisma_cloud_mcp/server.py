@@ -96,16 +96,11 @@ class PrismaCloudMCPServer:
         await self.client.close()
 
     def health_snapshot(self) -> dict[str, Any]:
-        profiles = get_endpoint_mapping_help()["profiles"]
-        endpoint_keys = sorted(
-            profiles[self.settings.prisma_endpoint_profile].keys()
-        )
         return {
             "ready": self._mcp is not None,
             "service": "prisma-cloud-mcp",
             "enabled_tools": sorted(self.settings.enabled_tools),
-            "endpoint_profile": self.settings.prisma_endpoint_profile,
-            "endpoint_keys": endpoint_keys,
+            "endpoint_keys": sorted(get_endpoint_mapping_help()["endpoints"]),
         }
 
     def run(self) -> None:
@@ -213,7 +208,9 @@ class PrismaCloudMCPServer:
                     return response_envelope(
                         items=self.redactor.redact(cached_response["items"]),
                         next_cursor=cached_response["next_cursor"],
-                        limit=int(payload_dict.get("limit", self.settings.mcp_default_limit)),
+                        limit=int(
+                            payload_dict.get("limit", len(cached_response["items"]))
+                        ),
                         request_id=request_id,
                         cached=True,
                         duration_ms=duration_ms,
@@ -227,7 +224,8 @@ class PrismaCloudMCPServer:
                 )
 
             duration_ms = (time.perf_counter() - start) * 1000
-            limit = int(payload_dict.get("limit", self.settings.mcp_default_limit))
+            # Not every tool takes a limit; reporting a cap that was never applied misleads.
+            limit = int(payload_dict.get("limit", len(response.items)))
             envelope = response_envelope(
                 items=self.redactor.redact(response.items),
                 next_cursor=response.next_cursor,

@@ -59,9 +59,13 @@ class AssetsSearchInput(CommonListFilters):
     @field_validator("query")
     @classmethod
     def validate_query(cls, value: str) -> str:
-        if len(value.strip()) < 2:
-            raise ValueError("query must have at least 2 characters")
-        return value.strip()
+        cleaned = value.strip()
+        if not cleaned.lower().startswith("config from"):
+            raise ValueError(
+                "query must be a config RQL statement, e.g. "
+                'config from cloud.resource where cloud.type = "azure"'
+            )
+        return cleaned
 
 
 class ComplianceSummaryInput(StrictBaseModel):
@@ -73,7 +77,7 @@ class ComplianceSummaryInput(StrictBaseModel):
 
 
 class VulnerabilitiesListInput(CommonListFilters):
-    resource_type: Literal["host", "container_image", "container_runtime"] | None = None
+    resource_type: Literal["host", "container_image"] | None = None
     fix_available: bool | None = None
     package: str | None = None
     cve: str | None = None

@@ -34,7 +34,9 @@ jobs:
 
   contract-live:
     runs-on: ubuntu-latest
-    if: ${{ secrets.PRISMA_API_URL != '' && secrets.PRISMA_ACCESS_KEY != '' && secrets.PRISMA_SECRET_KEY != '' }}
+    # No `if:` guard on secrets here — the secrets context is not available in a job-level
+    # condition, so the guard silently evaluated to false and this job never ran. The tests
+    # skip themselves when the credentials are absent, which is the same outcome, honestly.
     steps:
       - uses: actions/checkout@v4
 

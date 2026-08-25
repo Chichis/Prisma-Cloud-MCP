@@ -3,7 +3,7 @@
 ## 1. Startup Checklist
 
 1. Validate `.env` contains `PRISMA_API_URL`, `PRISMA_ACCESS_KEY`, `PRISMA_SECRET_KEY`.
-2. Validate endpoint routing configuration: `PRISMA_ENDPOINT_PROFILE` and optional overrides.
+2. Validate endpoint routing: optional `PRISMA_ENDPOINT_OVERRIDES_JSON`.
 3. Confirm service account has least-privilege read permissions.
 4. Confirm `MCP_ENABLED_TOOLS` includes only approved tools.
 5. Optional: set `PRISMA_ALLOWED_ACCOUNT_IDS` for hard account scoping.
@@ -72,4 +72,3 @@ Fields to provide in remote secret backend:
 - `api_url`
 - `access_key`
 - `secret_key`
-- optional `endpoint_profile`

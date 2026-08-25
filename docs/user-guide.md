@@ -87,7 +87,6 @@ Die Konfiguration erfolgt über Umgebungsvariablen.
 
 ### Endpoint-Mapping (Tenant/Edition-spezifisch)
 
-- `PRISMA_ENDPOINT_PROFILE` (`default` oder `legacy`)
 - `PRISMA_ENDPOINT_OVERRIDES_JSON` (JSON-Objekt für per-Key Overrides)
 
 Beispiel:
@@ -326,7 +325,6 @@ Das mitgelieferte ESO-Beispiel erzeugt das Ziel-Secret mit:
 - `PRISMA_API_URL`
 - `PRISMA_ACCESS_KEY`
 - `PRISMA_SECRET_KEY`
-- optional `PRISMA_ENDPOINT_PROFILE`
 
 ## 12. Fehlerbehebung
 
